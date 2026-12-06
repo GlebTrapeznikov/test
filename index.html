@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="КиноРейтинг — подберите фильм на вечер по свободному времени и рейтингу зрителей.">
+  <title>КиноРейтинг — что посмотреть сегодня?</title>
+  <style>
+    :root {
+      --paper: #f4f1e9;
+      --card: #fffdf8;
+      --ink: #16151a;
+      --dark: #171720;
+      --muted: #6f6a60;
+      --muted-2: #938d81;
+      --line: #e2dccf;
+      --line-strong: #cfc7b7;
+      --gold: #e8b33a;
+      --gold-soft: #f4cc68;
+      --red: #c8462f;
+      --green: #3a9e6a;
+      --container: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Inter", system-ui, -apple-system, Arial, sans-serif;
+      line-height: 1.5;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 520px at 82% -8%, rgba(232, 179, 58, 0.16), transparent 62%),
+        radial-gradient(700px 460px at 0% 8%, rgba(200, 70, 47, 0.07), transparent 60%),
+        var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p {
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    ::selection {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: min(var(--container), calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    /* Header */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: rgba(244, 241, 233, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 66px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: var(--gold);
+      font-size: 17px;
+      box-shadow: 0 6px 14px rgba(22, 21, 26, 0.18);
+    }
+
+    .brand b {
+      color: var(--red);
+    }
+
+    .header-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .header-note::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(58, 158, 106, 0.14);
+    }
+
+    /* Hero */
+
+    .hero {
+      padding: 54px 0 0;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.55;
+    }
+
+    .hero h1 {
+      max-width: 920px;
+      margin: 14px auto 14px;
+      font-size: clamp(38px, 8.4vw, 86px);
+      font-weight: 850;
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .hero-sub {
+      max-width: 560px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: clamp(17px, 2vw, 21px);
+    }
+
+    /* Filters */
+
+    .filters {
+      max-width: 980px;
+      margin: 34px auto 0;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: var(--card);
+      box-shadow: 0 26px 60px rgba(70, 58, 34, 0.1);
+      text-align: left;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+    }
+
+    .filter-step + .filter-step {
+      padding-left: 32px;
+      border-left: 1px solid var(--line);
+    }
+
+    .step-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .step-num {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .opt {
+      padding: 11px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #faf8f1;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform 0.16s, background 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
+    }
+
+    .opt:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .opt.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--card);
+      box-shadow: 0 8px 18px rgba(22, 21, 26, 0.18);
+    }
+
+    .step-hint {
+      margin-top: 11px;
+      color: var(--muted-2);
+      font-size: 12px;
+    }
+
+    .filter-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--line);
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .filter-summary b {
+      color: var(--ink);
+      font-weight: 750;
+    }
+
+    .reset-btn {
+      flex: none;
+      padding: 0;
+      border: 0;
+      border-bottom: 1px solid var(--line-strong);
+      background: none;
+      color: var(--muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: color 0.16s, border-color 0.16s;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* Results */
+
+    .results {
+      padding: 52px 0 34px;
+    }
+
+    .results-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .results-head h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 820;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .results-count {
+      flex: none;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #ebe6da;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    /* Main pick */
+
+    .pick {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      overflow: hidden;
+      border-radius: 26px;
+      background: var(--dark);
+      color: #f7f3e8;
+      box-shadow: 0 32px 70px rgba(22, 21, 26, 0.26);
+      animation: rise 0.35s both;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .pick-poster {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 430px;
+      overflow: hidden;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pick-poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 48%, rgba(0, 0, 0, 0.48));
+    }
+
+    .pick-poster::after,
+    .alt-poster::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.05) 3px 4px);
+      mix-blend-mode: overlay;
+    }
+
+    .pick-emoji {
+      position: relative;
+      z-index: 1;
+      font-size: 106px;
+      filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.5));
+    }
+
+    .pick-year {
+      position: absolute;
+      right: 22px;
+      bottom: 16px;
+      z-index: 1;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+
+    .pick-body {
+      display: flex;
+      flex-direction: column;
+      padding: 34px 38px 32px;
+    }
+
+    .pick-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border: 1px solid rgba(232, 179, 58, 0.38);
+      border-radius: 999px;
+      background: rgba(232, 179, 58, 0.14);
+      color: var(--gold);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .pick h3 {
+      margin: 13px 0 7px;
+      font-size: clamp(28px, 3.8vw, 46px);
+      font-weight: 840;
+      line-height: 1.03;
+      letter-spacing: -0.035em;
+    }
+
+    .pick-meta {
+      margin-bottom: 16px;
+      color: #a9a397;
+      font-size: 13.5px;
+    }
+
+    .pick-desc {
+      max-width: 58ch;
+      margin-bottom: 22px;
+      color: #d0cabd;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+
+    .pick-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .fact {
+      padding: 11px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .fact span {
+      display: block;
+      margin-bottom: 4px;
+      color: #8f897c;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .fact b {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .fact b small {
+      margin-left: 2px;
+      color: #a9a397;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .fact:first-child b {
+      color: var(--gold);
+    }
+
+    .pick-bottom {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: auto;
+      flex-wrap: wrap;
+    }
+
+    .btn-select {
+      flex: none;
+      padding: 14px 24px;
+      border: 0;
+      border-radius: 13px;
+      background: var(--gold);
+      color: #1c1508;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(232, 179, 58, 0.24);
+      transition: transform 0.18s, background 0.18s, box-shadow 0.18s;
+    }
+
+    .btn-select:hover {
+      background: var(--gold-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px rgba(232, 179, 58, 0.32);
+    }
+
+    .btn-select.confirmed {
+      background: var(--green);
+      color: #fff;
+      box-shadow: none;
+      cursor: default;
+      transform: none;
+    }
+
+    .pick-note {
+      flex: 1;
+      min-width: 210px;
+      color: #aaa497;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    /* Alternatives */
+
+    .alt-block {
+      margin-top: 30px;
+    }
+
+    .alt-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .alt-head h3 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .alt-head span {
+      color: var(--muted-2);
+      font-size: 12px;
+    }
+
+    .alt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .alt-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--card);
+      animation: rise 0.32s both;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .alt-card:hover {
+      border-color: var(--line-strong);
+      box-shadow: 0 16px 34px rgba(70, 58, 34, 0.1);
+      transform: translateY(-4px);
+    }
+
+    .alt-poster {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 112px;
+      overflow: hidden;
+      font-size: 44px;
+    }
+
+    .alt-rating {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      z-index: 1;
+      padding: 4px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      background: rgba(22, 21, 26, 0.74);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 800;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .alt-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 14px 16px 15px;
+    }
+
+    .alt-body h4 {
+      margin-bottom: 4px;
+      font-size: 15.5px;
+      font-weight: 750;
+      line-height: 1.28;
+    }
+
+    .alt-meta {
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .alt-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .alt-time {
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 750;
+    }
+
+    .alt-time small {
+      color: var(--muted-2);
+      font-weight: 500;
+    }
+
+    .btn-mini {
+      flex: none;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #faf8f1;
+      font-size: 11.5px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s, border-color 0.16s;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--card);
+    }
+
+    /* Empty state */
+
+    .empty {
+      padding: 48px 30px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--card);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(70, 58, 34, 0.08);
+      animation: rise 0.35s both;
+    }
+
+    .empty-emoji {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 46px;
+    }
+
+    .empty h3 {
+      margin-bottom: 8px;
+      font-size: clamp(22px, 3vw, 28px);
+      letter-spacing: -0.02em;
+    }
+
+    .empty p {
+      max-width: 520px;
+      margin: 0 auto 22px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-dark,
+    .btn-line {
+      padding: 11px 18px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 0.16s, background 0.16s, color 0.16s, border-color 0.16s;
+    }
+
+    .btn-dark {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--card);
+    }
+
+    .btn-dark:hover {
+      transform: translateY(-1px);
+      background: #2c2b33;
+    }
+
+    .btn-line {
+      border: 1px solid var(--line);
+      background: #faf8f1;
+    }
+
+    .btn-line:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    /* Notes */
+
+    .notes {
+      padding: 0 0 34px;
+    }
+
+    .notes-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    /* Footer */
+
+    .site-footer {
+      padding: 24px 0;
+      background: var(--ink);
+      color: #9d978b;
+      font-size: 12.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-inner .brand {
+      color: #f7f3e8;
+      font-size: 14px;
+    }
+
+    .footer-inner .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+    }
+
+    /* Toast */
+
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      z-index: 50;
+      max-width: calc(100% - 36px);
+      padding: 12px 18px;
+      border: 1px solid rgba(232, 179, 58, 0.4);
+      border-radius: 11px;
+      background: var(--dark);
+      box-shadow: 0 18px 40px rgba(22, 21, 26, 0.32);
+      color: #f7f3e8;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity 0.22s, transform 0.22s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Responsive */
+
+    @media (max-width: 900px) {
+      .filters-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      .filter-step + .filter-step {
+        padding-top: 22px;
+        padding-left: 0;
+        border-top: 1px solid var(--line);
+        border-left: 0;
+      }
+
+      .pick {
+        grid-template-columns: 1fr;
+      }
+
+      .pick-poster {
+        min-height: 230px;
+        border-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .pick-emoji {
+        font-size: 78px;
+      }
+
+      .pick-body {
+        padding: 26px;
+      }
+
+      .alt-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        width: calc(100% - 28px);
+      }
+
+      .header-note {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 40px;
+      }
+
+      .hero h1 {
+        margin-top: 12px;
+      }
+
+      .filters {
+        margin-top: 26px;
+        padding: 20px;
+        border-radius: 22px;
+      }
+
+      .filters-grid {
+        gap: 18px;
+      }
+
+      .filter-step + .filter-step {
+        padding-top: 18px;
+      }
+
+      .opt {
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+
+      .filter-summary {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 12.5px;
+      }
+
+      .results {
+        padding-top: 40px;
+      }
+
+      .results-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .pick-poster {
+        min-height: 200px;
+      }
+
+      .pick-body {
+        padding: 22px 20px 24px;
+      }
+
+      .pick h3 {
+        font-size: 30px;
+      }
+
+      .pick-desc {
+        font-size: 13.5px;
+      }
+
+      .pick-facts {
+        gap: 7px;
+      }
+
+      .fact {
+        padding: 9px 10px;
+      }
+
+      .fact b {
+        font-size: 16px;
+      }
+
+      .fact b small {
+        font-size: 10px;
+      }
+
+      .pick-bottom {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .btn-select {
+        width: 100%;
+      }
+
+      .alt-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .alt-grid {
+        gap: 10px;
+      }
+
+      .alt-poster {
+        height: 86px;
+        font-size: 34px;
+      }
+
+      .alt-body {
+        padding: 11px 11px 12px;
+      }
+
+      .alt-body h4 {
+        font-size: 13px;
+      }
+
+      .alt-meta {
+        font-size: 10.5px;
+      }
+
+      .alt-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .btn-mini {
+        width: 100%;
+        padding: 6px 8px;
+      }
+
+      .notes-inner {
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="КиноРейтинг — на главную">
+        <span class="brand-mark" aria-hidden="true">🎬</span>
+        <span>Кино<b>Рейтинг</b></span>
+      </a>
+      <span class="header-note"><span id="collectionCount">16</span>&nbsp;фильмов в коллекции</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="hero-eyebrow">Киноподбор на вечер</span>
+        <h1>Что посмотреть <em>сегодня?</em></h1>
+        <p class="hero-sub">Подбери фильм по свободному времени</p>
+
+        <div class="filters" aria-label="Параметры подбора фильма">
+          <div class="filters-grid">
+            <div class="filter-step">
+              <div class="step-label" id="timeLabel">
+                <span class="step-num" aria-hidden="true">1</span>
+                Сколько у вас времени?
+              </div>
+              <div class="options" id="timeOptions" role="group" aria-labelledby="timeLabel">
+                <button class="opt" type="button" data-time="90">до 90 мин</button>
+                <button class="opt" type="button" data-time="120">до 120 мин</button>
+                <button class="opt" type="button" data-time="150">до 150 мин</button>
+                <button class="opt" type="button" data-time="180">до 180 мин</button>
+                <button class="opt" type="button" data-time="999">Любое</button>
+              </div>
+              <p class="step-hint">Учитываем полную длительность фильма</p>
+            </div>
+
+            <div class="filter-step">
+              <div class="step-label" id="ratingLabel">
+                <span class="step-num" aria-hidden="true">2</span>
+                Минимальный рейтинг
+              </div>
+              <div class="options" id="ratingOptions" role="group" aria-labelledby="ratingLabel">
+                <button class="opt" type="button" data-rating="8">8,0+</button>
+                <button class="opt" type="button" data-rating="8.5">8,5+</button>
+                <button class="opt" type="button" data-rating="9">9,0+</button>
+              </div>
+              <p class="step-hint">Средняя оценка зрителей по 10-балльной шкале</p>
+            </div>
+          </div>
+
+          <div class="filter-summary">
+            <span id="filterSummary"></span>
+            <button class="reset-btn" id="resetBtn" type="button" hidden>Сбросить</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="results" aria-labelledby="resultsTitle">
+      <div class="container">
+        <div class="results-head">
+          <h2 id="resultsTitle">Ваш фильм на вечер</h2>
+          <span class="results-count" id="resultsCount" aria-live="polite"></span>
+        </div>
+
+        <div id="pickWrap"></div>
+
+        <div class="alt-block" id="altBlock" hidden>
+          <div class="alt-head">
+            <h3>Ещё подойдут</h3>
+            <span>Нажмите «Выбрать», чтобы сделать фильм основным</span>
+          </div>
+          <div class="alt-grid" id="altGrid"></div>
+        </div>
+
+        <div id="emptyWrap" hidden></div>
+      </div>
+    </section>
+
+    <section class="notes" aria-label="Как мы подбираем фильмы">
+      <div class="container notes-inner">
+        <span>★ Рейтинг — средняя оценка зрителей из 10</span>
+        <span>◷ Время — длительность фильма</span>
+        <span>🍿 Никаких спойлеров — только факты</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">🎬</span>
+        <span>Кино<b>Рейтинг</b></span>
+      </a>
+      <span>Демонстрационный проект · подбор фильмов по времени и рейтингу</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const movies = [
+      {
+        id: "shawshank",
+        title: "Побег из Шоушенка",
+        year: 1994,
+        genres: ["драма", "криминал"],
+        rating: 9.3,
+        votes: 2980000,
+        runtime: 142,
+        country: "США",
+        director: "Фрэнк Дарабонт",
+        description:
+          "Банкир Энди Дюфрейн приговорён к двум пожизненным срокам за убийство, которого не совершал. В стенах тюрьмы Шоушенк он находит друзей, надежду и план побега, который изменит всё.",
+        emoji: "⛓️",
+        gradient:
+          "radial-gradient(circle at 50% 32%, rgba(90, 130, 175, 0.55), transparent 55%), linear-gradient(160deg, #1b2a41 0%, #0d1117 58%, #3b1f1a 100%)",
+      },
+      {
+        id: "godfather",
+        title: "Крёстный отец",
+        year: 1972,
+        genres: ["драма", "криминал"],
+        rating: 9.2,
+        votes: 2050000,
+        runtime: 175,
+        country: "США",
+        director: "Фрэнсис Форд Коппола",
+        description:
+          "История семьи Корлеоне — одной из самых влиятельных мафиозных династий Нью-Йорка. Младший сын Майкл, мечтавший о другой жизни, вынужден встать во главе клана.",
+        emoji: "🎩",
+        gradient:
+          "radial-gradient(circle at 50% 30%, rgba(245, 197, 24, 0.34), transparent 50%), linear-gradient(165deg, #241a0a 0%, #100b06 55%, #050303 100%)",
+      },
+      {
+        id: "greenmile",
+        title: "Зелёная миля",
+        year: 1999,
+        genres: ["драма", "фэнтези"],
+        rating: 9.1,
+        votes: 1350000,
+        runtime: 189,
+        country: "США",
+        director: "Фрэнк Дарабонт",
+        description:
+          "Надзиратель Пол Эджкомб работает в блоке смертников. Среди заключённых появляется Джон Коффи — гигант с даром исцеления, который заставляет пересмотреть представления о добре и зле.",
+        emoji: "⚡",
+        gradient:
+          "radial-gradient(circle at 50% 34%, rgba(110, 190, 130, 0.44), transparent 52%), linear-gradient(160deg, #10291c 0%, #07120d 60%, #15200c 100%)",
+      },
+      {
+        id: "lotr",
+        title: "Властелин колец: Возвращение короля",
+        year: 2003,
+        genres: ["фэнтези", "приключения"],
+        rating: 9,
+        votes: 2010000,
+        runtime: 201,
+        country: "Новая Зеландия",
+        director: "Питер Джексон",
+        description:
+          "Фродо и Сэм подходят к Роковой горе, а силы Запада собираются на последнюю битву за Средиземье. Завершение легендарной трилогии о Кольце Всевластия.",
+        emoji: "💍",
+        gradient:
+          "radial-gradient(circle at 50% 34%, rgba(245, 197, 24, 0.44), transparent 48%), linear-gradient(160deg, #3a2b12 0%, #171006 60%, #090704 100%)",
+      },
+      {
+        id: "darkknight",
+        title: "Тёмный рыцарь",
+        year: 2008,
+        genres: ["боевик", "триллер"],
+        rating: 9,
+        votes: 2870000,
+        runtime: 152,
+        country: "США",
+        director: "Кристофер Нолан",
+        description:
+          "Готэм погружается в хаос: Джокер начинает игру, в которой каждый выбор Бэтмена может стоить жизни людей. Самый мрачный и психологичный фильм о тёмном рыцаре.",
+        emoji: "🦇",
+        gradient:
+          "radial-gradient(circle at 52% 34%, rgba(90, 125, 190, 0.5), transparent 52%), linear-gradient(160deg, #131c2e 0%, #080b12 58%, #1c1116 100%)",
+      },
+      {
+        id: "pulpfiction",
+        title: "Криминальное чтиво",
+        year: 1994,
+        genres: ["криминал", "драма"],
+        rating: 8.9,
+        votes: 2220000,
+        runtime: 154,
+        country: "США",
+        director: "Квентин Тарантино",
+        description:
+          "Несколько переплетённых криминальных историй: киллеры, боксёр, гангстер и его жена. Фирменные диалоги Тарантино, нелинейный сюжет и культовый саундтрек.",
+        emoji: "💼",
+        gradient:
+          "radial-gradient(circle at 50% 32%, rgba(229, 72, 77, 0.46), transparent 52%), linear-gradient(160deg, #3a1012 0%, #190709 60%, #0a0405 100%)",
+      },
+      {
+        id: "twelvemen",
+        title: "12 разгневанных мужчин",
+        year: 1957,
+        genres: ["драма", "детектив"],
+        rating: 8.9,
+        votes: 860000,
+        runtime: 96,
+        country: "США",
+        director: "Сидни Люмет",
+        description:
+          "Присяжные почти готовы признать подростка виновным в убийстве. Один из них сомневается — и постепенно заставляет остальных пересмотреть дело и собственные предрассудки.",
+        emoji: "⚖️",
+        gradient:
+          "radial-gradient(circle at 50% 34%, rgba(205, 205, 205, 0.38), transparent 52%), linear-gradient(160deg, #2c2c2e 0%, #141416 60%, #09090a 100%)",
+      },
+      {
+        id: "forrest",
+        title: "Форрест Гамп",
+        year: 1994,
+        genres: ["драма", "романтика"],
+        rating: 8.8,
+        votes: 2300000,
+        runtime: 142,
+        country: "США",
+        director: "Роберт Земекис",
+        description:
+          "Добрый и наивный Форрест проживает жизнь, полную невероятных событий: от войны во Вьетнаме до чемпионата по пинг-понгу. История о любви, судьбе и простых истинах.",
+        emoji: "🍫",
+        gradient:
+          "radial-gradient(circle at 50% 32%, rgba(120, 180, 235, 0.48), transparent 52%), linear-gradient(160deg, #1b3a56 0%, #0b1822 58%, #23301a 100%)",
+      },
+      {
+        id: "inception",
+        title: "Начало",
+        year: 2010,
+        genres: ["фантастика", "боевик"],
+        rating: 8.8,
+        votes: 2550000,
+        runtime: 148,
+        country: "США",
+        director: "Кристофер Нолан",
+        description:
+          "Дом Кобб умеет проникать в сны людей и красть идеи. Теперь ему предлагают невозможное — внедрить мысль в чужое сознание. Многоуровневый триллер о снах внутри снов.",
+        emoji: "🌀",
+        gradient:
+          "radial-gradient(circle at 50% 34%, rgba(100, 150, 200, 0.52), transparent 50%), linear-gradient(160deg, #1c2836 0%, #0a1018 60%, #101c24 100%)",
+      },
+      {
+        id: "matrix",
+        title: "Матрица",
+        year: 1999,
+        genres: ["фантастика", "боевик"],
+        rating: 8.7,
+        votes: 2100000,
+        runtime: 136,
+        country: "США",
+        director: "Лана и Лилли Вачовски",
+        description:
+          "Программист Нео узнаёт, что реальность — иллюзия, созданная машинами. Вместе с повстанцами он вступает в борьбу за освобождение человечества.",
+        emoji: "🕶️",
+        gradient:
+          "radial-gradient(circle at 50% 34%, rgba(70, 220, 130, 0.42), transparent 52%), linear-gradient(160deg, #0c2a17 0%, #040b07 58%, #061009 100%)",
+      },
+      {
+        id: "interstellar",
+        title: "Интерстеллар",
+        year: 2014,
+        genres: ["фантастика", "драма"],
+        rating: 8.7,
+        votes: 2050000,
+        runtime: 169,
+        country: "США",
+        director: "Кристофер Нолан",
+        description:
+          "Земля на грани гибели. Бывший пилот Купер отправляется через червоточину на поиски новой планеты для человечества, оставляя семью и не зная, вернётся ли когда-нибудь.",
+        emoji: "🪐",
+        gradient:
+          "radial-gradient(circle at 50% 32%, rgba(235, 180, 100, 0.44), transparent 48%), linear-gradient(160deg, #0b1320 0%, #070a10 55%, #2a1a12 100%)",
+      },
+      {
+        id: "spirited",
+        title: "Унесённые призраками",
+        year: 2001,
+        genres: ["аниме", "фэнтези"],
+        rating: 8.6,
+        votes: 890000,
+        runtime: 125,
+        country: "Япония",
+        director: "Хаяо Миядзаки",
+        description:
+          "Девочка Тихиро попадает в мир духов, где её родителей превратили в свиней. Чтобы спасти семью, ей придётся работать в волшебной купальне и найти в себе смелость.",
+        emoji: "🐉",
+        gradient:
+          "radial-gradient(circle at 50% 32%, rgba(110, 220, 210, 0.48), transparent 50%), linear-gradient(160deg, #113a3a 0%, #071a1c 58%, #3a1a2a 100%)",
+      },
+      {
+        id: "dune2",
+        title: "Дюна: Часть вторая",
+        year: 2024,
+        genres: ["фантастика", "приключения"],
+        rating: 8.5,
+        votes: 720000,
+        runtime: 166,
+        country: "США",
+        director: "Дени Вильнёв",
+        description:
+          "Пол Атрейдес объединяется с фрименами, чтобы отомстить за свою семью. Он оказывается перед выбором между любовью всей жизни и судьбой всей галактики.",
+        emoji: "🏜️",
+        gradient:
+          "radial-gradient(circle at 50% 32%, rgba(245, 197, 24, 0.52), transparent 48%), linear-gradient(160deg, #7a5220 0%, #3a2610 45%, #120c06 100%)",
+      },
+      {
+        id: "parasite",
+        title: "Паразиты",
+        year: 2019,
+        genres: ["триллер", "драма"],
+        rating: 8.5,
+        votes: 980000,
+        runtime: 132,
+        country: "Южная Корея",
+        director: "Пон Джун Хо",
+        description:
+          "Семья бедняков постепенно проникает в дом богатых Пак, выдавая себя за квалифицированных специалистов. Сатира о социальном неравенстве превращается в напряжённый триллер.",
+        emoji: "🏠",
+        gradient:
+          "radial-gradient(circle at 50% 34%, rgba(160, 190, 80, 0.44), transparent 52%), linear-gradient(160deg, #29300f 0%, #0d1005 58%, #1c1c1c 100%)",
+      },
+      {
+        id: "grandbudapest",
+        title: "Отель «Гранд Будапешт»",
+        year: 2014,
+        genres: ["комедия", "приключения"],
+        rating: 8.1,
+        votes: 780000,
+        runtime: 99,
+        country: "США, Германия",
+        director: "Уэс Андерсон",
+        description:
+          "Легендарный консьерж Густав и его верный помощник Зеро оказываются в центре истории о краже картины, наследстве и семейных тайнах. Изящная комедия с особым стилем.",
+        emoji: "🛎️",
+        gradient:
+          "radial-gradient(circle at 50% 32%, rgba(240, 130, 190, 0.48), transparent 50%), linear-gradient(160deg, #4a1b34 0%, #1f0c18 58%, #2a1430 100%)",
+      },
+      {
+        id: "lalaland",
+        title: "Ла-Ла Ленд",
+        year: 2016,
+        genres: ["мюзикл", "романтика"],
+        rating: 8,
+        votes: 850000,
+        runtime: 128,
+        country: "США",
+        director: "Дэмьен Шазелл",
+        description:
+          "Джазовый пианист и начинающая актриса встречаются в Лос-Анджелесе и влюбляются. История о мечтах, музыке и цене, которую приходится за них платить.",
+        emoji: "🎹",
+        gradient:
+          "radial-gradient(circle at 50% 34%, rgba(120, 110, 235, 0.52), transparent 52%), linear-gradient(160deg, #23244f 0%, #0d0e22 58%, #2a1230 100%)",
+      },
+    ];
+
+    const state = {
+      time: 150,
+      minRating: 8.5,
+      selectedId: null,
+      confirmed: false,
+    };
+
+    const defaults = { time: 150, minRating: 8.5 };
+
+    const timeOptions = document.getElementById("timeOptions");
+    const ratingOptions = document.getElementById("ratingOptions");
+    const filterSummary = document.getElementById("filterSummary");
+    const resetBtn = document.getElementById("resetBtn");
+    const resultsCount = document.getElementById("resultsCount");
+    const pickWrap = document.getElementById("pickWrap");
+    const altBlock = document.getElementById("altBlock");
+    const altGrid = document.getElementById("altGrid");
+    const emptyWrap = document.getElementById("emptyWrap");
+    const toast = document.getElementById("toast");
+    const collectionCount = document.getElementById("collectionCount");
+
+    let toastTimer = null;
+
+    function ratingLabel(value) {
+      return Number(value).toFixed(1).replace(".", ",");
+    }
+
+    function formatVotes(votes) {
+      if (votes >= 1000000) {
+        return (votes / 1000000).toFixed(2).replace(".", ",").replace(",00", "") + " млн";
+      }
+      return Math.round(votes / 1000) + " тыс.";
+    }
+
+    function plural(count, one, few, many) {
+      const mod100 = count % 100;
+      const mod10 = count % 10;
+      if (mod100 >= 11 && mod100 <= 14) return many;
+      if (mod10 === 1) return one;
+      if (mod10 >= 2 && mod10 <= 4) return few;
+      return many;
+    }
+
+    function getMatches() {
+      return movies
+        .filter((movie) => movie.runtime <= state.time && movie.rating >= state.minRating)
+        .sort((a, b) => b.rating - a.rating || b.votes - a.votes);
+    }
+
+    function syncControls() {
+      timeOptions.querySelectorAll("[data-time]").forEach((button) => {
+        const value = Number(button.dataset.time);
+        button.classList.toggle("active", value === state.time);
+        button.setAttribute("aria-pressed", String(value === state.time));
+      });
+
+      ratingOptions.querySelectorAll("[data-rating]").forEach((button) => {
+        const value = Number(button.dataset.rating);
+        button.classList.toggle("active", value === state.minRating);
+        button.setAttribute("aria-pressed", String(value === state.minRating));
+      });
+
+      const timeText =
+        state.time === 999
+          ? "Подбираем фильмы <b>без ограничения по времени</b>"
+          : `Подбираем фильмы до <b>${state.time} минут</b>`;
+      filterSummary.innerHTML = `${timeText} с рейтингом <b>от ${ratingLabel(state.minRating)}</b>.`;
+
+      resetBtn.hidden = state.time === defaults.time && state.minRating === defaults.minRating;
+    }
+
+    function renderPick(pick) {
+      const isSelected = state.selectedId === pick.id;
+      const spare = state.time - pick.runtime;
+
+      let note = "";
+      if (state.confirmed) {
+        note = "Отличный выбор! Приятного просмотра 🍿";
+      } else if (state.time === 999) {
+        note = "Время не ограничено — можно выбрать и самый длинный фильм.";
+      } else if (spare > 0) {
+        note = `Уложитесь в ${pick.runtime} минут из ${state.time} — останется ${spare} ${plural(
+          spare,
+          "минута",
+          "минуты",
+          "минут"
+        )} на чай.`;
+      } else {
+        note = "Ровно впритык по времени — идеально для вечера.";
+      }
+
+      pickWrap.innerHTML = `
+        <article class="pick" aria-labelledby="pickTitle">
+          <div class="pick-poster" style="background:${pick.gradient}">
+            <span class="pick-emoji" aria-hidden="true">${pick.emoji}</span>
+            <span class="pick-year">${pick.year}</span>
+          </div>
+          <div class="pick-body">
+            <span class="pick-badge">${isSelected ? "Ваш выбор" : "Лучший выбор"}</span>
+            <h3 id="pickTitle">${pick.title}</h3>
+            <p class="pick-meta">${pick.year} · ${pick.genres.join(" · ")} · ${pick.country}</p>
+            <p class="pick-desc">${pick.description}</p>
+
+            <div class="pick-facts">
+              <div class="fact">
+                <span>Рейтинг</span>
+                <b>★ ${ratingLabel(pick.rating)}<small>/10</small></b>
+              </div>
+              <div class="fact">
+                <span>Длительность</span>
+                <b>${pick.runtime}<small>мин</small></b>
+              </div>
+              <div class="fact">
+                <span>Оценок</span>
+                <b>${formatVotes(pick.votes)}</b>
+              </div>
+            </div>
+
+            <div class="pick-bottom">
+              <button class="btn-select ${state.confirmed ? "confirmed" : ""}" id="pickBtn" type="button">
+                ${state.confirmed ? "✓ Фильм выбран" : "Выбрать этот фильм"}
+              </button>
+              <p class="pick-note" id="pickNote">${note}</p>
+            </div>
+          </div>
+        </article>
+      `;
+
+      document.getElementById("pickBtn").addEventListener("click", () => {
+        if (state.selectedId !== pick.id) {
+          state.selectedId = pick.id;
+          state.confirmed = false;
+        }
+        if (state.confirmed) return;
+        state.confirmed = true;
+        renderAll();
+        showToast("Приятного просмотра! 🍿");
+      });
+    }
+
+    function renderAlternatives(others) {
+      altBlock.hidden = others.length === 0;
+      if (!others.length) {
+        altGrid.innerHTML = "";
+        return;
+      }
+
+      altGrid.innerHTML = others
+        .map(
+          (movie, index) => `
+          <article class="alt-card" style="animation-delay:${Math.min(index * 35, 245)}ms">
+            <div class="alt-poster" style="background:${movie.gradient}">
+              <span class="alt-rating">★ ${ratingLabel(movie.rating)}</span>
+              <span aria-hidden="true">${movie.emoji}</span>
+            </div>
+            <div class="alt-body">
+              <h4>${movie.title}</h4>
+              <p class="alt-meta">${movie.year} · ${movie.genres.join(", ")}</p>
+              <div class="alt-bottom">
+                <span class="alt-time">${movie.runtime} мин <small>· ${pickSpare(movie)}</small></span>
+                <button class="btn-mini" type="button" data-pick="${movie.id}">Выбрать</button>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    function pickSpare(movie) {
+      if (state.time === 999) return "без лимита";
+      const spare = state.time - movie.runtime;
+      return spare > 0 ? `запас ${spare} мин` : "впритык";
+    }
+
+    function renderEmpty() {
+      const nextTime =
+        state.time === 90 ? 120 : state.time === 120 ? 150 : state.time === 150 ? 180 : 999;
+
+      const timeHelps =
+        state.time < 999 &&
+        movies.some((movie) => movie.runtime <= nextTime && movie.rating >= state.minRating);
+      const ratingHelps =
+        state.minRating > 8 &&
+        movies.some((movie) => movie.runtime <= state.time && movie.rating >= 8);
+
+      const actions = [];
+
+      if (timeHelps) {
+        actions.push({
+          label:
+            nextTime === 999
+              ? "Снять ограничение по времени"
+              : `Добавить ${nextTime - state.time} минут`,
+          action: "time",
+          next: nextTime,
+        });
+      }
+
+      if (ratingHelps) {
+        actions.push({
+          label: "Снизить рейтинг до 8,0",
+          action: "rating",
+          next: 8,
+        });
+      }
+
+      if (!actions.length) {
+        actions.push({ label: "Показать все фильмы", action: "all", next: "" });
+      }
+
+      const condition =
+        state.time === 999
+          ? `с рейтингом от ${ratingLabel(state.minRating)}`
+          : `до ${state.time} минут с рейтингом от ${ratingLabel(state.minRating)}`;
+
+      emptyWrap.innerHTML = `
+        <div class="empty">
+          <span class="empty-emoji" aria-hidden="true">🎞️</span>
+          <h3>Под такие условия фильма нет</h3>
+          <p>
+            ${condition.charAt(0).toUpperCase() + condition.slice(1)} ничего не нашлось.
+            Попробуйте изменить условия — в коллекции есть отличные варианты.
+          </p>
+          <div class="empty-actions">
+            ${actions
+              .map(
+                (item, index) =>
+                  `<button class="${index === 0 ? "btn-dark" : "btn-line"}" type="button" data-action="${
+                    item.action
+                  }" data-next="${item.next}">${item.label}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const matches = getMatches();
+      syncControls();
+
+      resultsCount.textContent = matches.length
+        ? `${matches.length} ${plural(matches.length, "вариант", "варианта", "вариантов")}`
+        : "Ничего не найдено";
+
+      if (!matches.length) {
+        pickWrap.innerHTML = "";
+        altGrid.innerHTML = "";
+        altBlock.hidden = true;
+        emptyWrap.hidden = false;
+        renderEmpty();
+        return;
+      }
+
+      emptyWrap.hidden = true;
+
+      let pick = matches.find((movie) => movie.id === state.selectedId);
+      if (!pick) {
+        state.selectedId = null;
+        state.confirmed = false;
+        pick = matches[0];
+      }
+
+      const others = matches.filter((movie) => movie.id !== pick.id);
+
+      renderPick(pick);
+      renderAlternatives(others);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    timeOptions.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-time]");
+      if (!button) return;
+      state.time = Number(button.dataset.time);
+      state.selectedId = null;
+      state.confirmed = false;
+      renderAll();
+    });
+
+    ratingOptions.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-rating]");
+      if (!button) return;
+      state.minRating = Number(button.dataset.rating);
+      state.selectedId = null;
+      state.confirmed = false;
+      renderAll();
+    });
+
+    altGrid.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-pick]");
+      if (!button) return;
+
+      const movie = movies.find((item) => item.id === button.dataset.pick);
+      state.selectedId = button.dataset.pick;
+      state.confirmed = false;
+      renderAll();
+
+      if (movie) {
+        showToast(`«${movie.title}» — отличный вариант!`);
+      }
+
+      const pickCard = pickWrap.querySelector(".pick");
+      if (pickCard) {
+        pickCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
+    emptyWrap.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+
+      if (button.dataset.action === "time") {
+        state.time = Number(button.dataset.next);
+      } else if (button.dataset.action === "rating") {
+        state.minRating = Number(button.dataset.next);
+      } else {
+        state.time = 999;
+        state.minRating = 8;
+      }
+
+      state.selectedId = null;
+      state.confirmed = false;
+      renderAll();
+      showToast("Готово — показываем подходящие фильмы");
+    });
+
+    resetBtn.addEventListener("click", () => {
+      state.time = defaults.time;
+      state.minRating = defaults.minRating;
+      state.selectedId = null;
+      state.confirmed = false;
+      renderAll();
+      showToast("Фильтры сброшены");
+    });
+
+    collectionCount.textContent = movies.length;
+    renderAll();
+  </script>
+</body>
+</html>
